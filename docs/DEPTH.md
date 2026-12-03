@@ -28,5 +28,9 @@
 | TRAP-50 | 两个通道原始分数尺度不同 | 原始分值较大的路线盖过其他候选 | 按名次融合并用固定输入对账 | `src/branchhaul/haul_sources/matching.py` | `tests/test_haul_sources.py::TestRecall::test_reciprocal_rank_resists_raw_score_scale` |
 | TRAP-53 | 无关的长查询和当前请求混跑 | 跨请求状态影响当前分数 | 每个查询用自己的词集合与上下文 | `src/branchhaul/haul_sources/service.py` | `tests/test_haul_sources.py::TestRecall::test_prior_query_does_not_change_scores_for_current_request` |
 | TRAP-54 | 更新词典、目录或权限后继续使用旧回执 | 新版本仍返回旧候选或旧证据 | 为索引键和回执绑定上游版本 | `src/branchhaul/dispatch_note/audit.py` | `tests/test_dispatch_note.py::TestReceipt::test_stale_receipt_rejected_even_on_repeat` |
+| TRAP-55 | 同义词只写在绿废标签上 | 倒排表只收标题详情，俗称查询漏掉同义车次 | 标签与标题详情一同进入正文倒排语料 | `src/branchhaul/haul_sources/matching.py` | `tests/test_green_waste_recall.py::TestTagRecall::test_green_waste_tag_participates_in_body_retrieval` |
+| TRAP-56 | 追问旧回执时未重申排除词 | 被排除材料凭上下文重新进入前列 | 指代词追问沿用前单 `excluded_terms` 并按子串过滤 | `src/branchhaul/waste_intake/service.py` `src/branchhaul/load_acceptance/eligibility.py` | `tests/test_conversation_editions.py::TestExclusionFollowup::test_excluded_material_does_not_resurface_on_reference_turn` |
+| TRAP-57 | 单一片区换版词典 | 其余片区同号重试新增回执或读到他区叫法 | 片区 scope 隔离 + 同版本幂等 + 失败保留旧版回读 | `src/branchhaul/waste_intake/service.py` `src/branchhaul/storage.py` | `tests/test_semantic_lexicon.py::TestScopedLexicon` |
+| TRAP-58 | 旧俗称被新版词典改指新叫法 | 静默换义导致前后单口径断裂 | 检索入口按 `semantic_shift_policy` 裁定，回执 `semantics` 写明版本与新旧词 | `src/branchhaul/waste_intake/service.py` `src/branchhaul/dispatch_note/audit.py` | `tests/test_conversation_editions.py::TestSemanticShiftFlow` |
 
 版本、金额和数量均以响应中的来源数据复核。单候选倒排分数与解析式对账，放大一路分数后名次融合结果须保持稳定。

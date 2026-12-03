@@ -100,13 +100,19 @@ class HaulDesk:
         collection = LoadAcceptanceDemand.read(inquiry,user)
         base, documents = self.candidates_at(sql,collection,at,wall_time)
         context = ()
+        carried_excluded = ()
+        prior_lexicon_edition = None
         reference = inquiry.get('from_request')
         if reference:
-            saved = self.receipts.retrieve(sql,user,reference,authority)
+            saved = self.receipts.load_conversation(sql,user,reference)
             if saved['subject'] != inquiry['subject'] or saved['as_of'] > at:
                 raise Problem('invalid_conversation','prior receipt is not in this decision history',409)
-            context = self.receipts.recheck(sql,saved,user,wall_time,self.catalog,self.policies)['context_terms']
-        words = self.rewrite.prepare(sql,inquiry,at,context)
+            checked = self.receipts.recheck(sql,saved,user,wall_time,self.catalog,self.policies)
+            context = checked['context_terms']
+            carried_excluded = tuple(checked.get('excluded_terms', ()))
+            prior_lexicon_edition = checked['binding']['query_editions'].get('lexicon')
+        policy = self.settings.get('semantic_shift_policy', 'current')
+        words = self.rewrite.prepare(sql,inquiry,at,context,carried_excluded,prior_lexicon_edition,policy)
         eligible = self.policies.apply(sql,documents,words,collection,at)
         payload_observed = {'catalog':base,'lexicon':words.edition,'restrictions':eligible.edition}
         combined = self.finder.search(words,eligible.accepted,payload_observed)

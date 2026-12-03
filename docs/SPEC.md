@@ -18,6 +18,14 @@
 
 `observations` 用 `rows` 追加 `spare_kg`，包含 `identifier, field, sampled, received, schema, unit, value, origin`。`lexicon` 用 `entries` 提交 `source, target, priority, scope`。两者均带 `expected_generation` 与 `effective_at`。第 2 版使用 kg，第 1 版的 t 按 `legacy_factor` 转换。采样与交付两时刻都不晚于查询时才可用，并受 `feature_ttl` 约束。选择最近截面中的保守分位点，不将单个延迟事件重复计入。
 
+## 绿废标签、排除词与语义换版
+
+目录条目的 `tags`（绿废标签）与标题、详情同属正文检索语料：仅以标签承载同义词的车次仍可被俗称查询召回。词典条目带 `scope`，片区专用条目对该片区优先于全局条目，其余片区不受影响；同编号同版本的相同提交为幂等重试，不新增世代，提交到旧世代返回 409，失败的整批提交保留旧版继续回读。
+
+查询中的 `-"词语"` 为排除词。带 `from_request` 的追问若含指代词，前序回执的排除词随上下文沿用（回执 `excluded_terms`），被排除材料不会因未重申排除而回到前列。排除按归一化子串匹配，覆盖标识、标题、详情与标签。
+
+若前单使用的俗称在当前片区新版词典中被改指新叫法，检索入口按 `semantic_shift_policy` 裁定：`legacy` 沿用前单旧义以保连贯，`current` 依新词典解释并在回执提示口径变动。回执 `semantics` 写明策略、当前词典版本以及每个换指片段的旧词、新词与前后世代；无换指时 `shifts` 为空。追问加载前单时不因上游换版直接 409，准入与窗口仍按当前版本复核。
+
 ## 签发与反馈
 
 `haul_slots` 是最终列表，`selection` 是给园林收运调度员的业务摘要。`rejected` 给出过滤原因汇总，未授权条目不参与候选统计。`binding` 记录目录、词典、限制和观测版本。上游换版后旧回执返回 `edition_changed`，客户端以新请求编号重新查询。反馈字段为 `request_id, action_id, kind, item_id, note`，同一 `action_id` 可安全重试。

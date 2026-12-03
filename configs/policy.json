@@ -22,5 +22,6 @@
   "shared_history": false,
   "citations": false,
   "collective_amount": true,
-  "measurement_tolerance": 3
+  "measurement_tolerance": 3,
+  "semantic_shift_policy": "current"
 }

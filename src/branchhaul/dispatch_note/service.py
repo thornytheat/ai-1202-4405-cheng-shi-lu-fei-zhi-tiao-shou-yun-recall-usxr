@@ -28,6 +28,17 @@ class DispatchNoteReceipts:
             raise Problem('receipt_missing', 'no receipt for the current reader', 404)
         return verified(stored[1], editions)
 
+    def load_conversation(self, haul_roster_transaction, loader, request_id):
+        """Load a prior receipt for a follow-up without rejecting on edition drift.
+
+        A continuation is precisely where a lexicon/catalog change must be
+        adjudicated instead of hard-failing; eligibility is still re-checked.
+        """
+        stored = haul_roster_transaction.receipt(loader, request_id)
+        if stored is None:
+            raise Problem('receipt_missing', 'no receipt for the current reader', 404)
+        return stored[1]
+
     def write(self, haul_roster_transaction, loader, collection, digest, collection_terms, truck_hits, collection_review, dispatch_manifest, binding):
         load_result = assemble(collection, collection_terms, truck_hits, collection_review, dispatch_manifest, binding, outcome_view)
         haul_roster_transaction.save_receipt(loader, collection['request_id'], digest, load_result)

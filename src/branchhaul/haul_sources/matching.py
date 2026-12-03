@@ -9,7 +9,11 @@ def reversed_fields(truck_entries):
     counts_by_term = defaultdict(dict)
     sizes = {}
     for dispatch_manifest_form in truck_entries:
-        words = [*token_values(dispatch_manifest_form.rota_caption), *token_values(dispatch_manifest_form.loading_notes)]
+        # Green-waste labels (tags) are part of the searchable body: a colloquial
+        # query must reach vehicles that only carry the synonym on their tag.
+        words = [*token_values(dispatch_manifest_form.rota_caption),
+                 *token_values(dispatch_manifest_form.loading_notes),
+                 *token_values(' '.join(dispatch_manifest_form.waste_codes))]
         terms = Counter(words)
         sizes[dispatch_manifest_form.haul_reference] = len(words)
         for word, payload_value in terms.items():

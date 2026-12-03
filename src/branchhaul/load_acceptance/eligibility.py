@@ -55,7 +55,9 @@ def structural_reason(truck, collection_demand, collection_terms, at):
     source = fold(' '.join((truck.haul_reference, truck.rota_caption, truck.loading_notes, *truck.waste_codes)))
     if collection_terms.anchors and not all(anchor in source for anchor in collection_terms.anchors):
         return 'wrong_model'
-    if any(term in source for term in collection_terms.excluded):
+    # Exclusions travel across the conversation: a phrase ruled out on the prior
+    # turn must keep that vehicle out of the ranking instead of resurfacing.
+    if any(excluded and excluded in source for excluded in collection_terms.excluded):
         return 'excluded_phrase'
     return None
 

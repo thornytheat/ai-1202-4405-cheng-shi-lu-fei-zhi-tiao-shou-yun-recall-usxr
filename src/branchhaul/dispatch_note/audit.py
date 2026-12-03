@@ -14,7 +14,14 @@ def assemble(collection, collection_terms, truck_hits, collection_review, dispat
     dispatch_manifest_issued, visible, state = dispatch_manifest_payload.pop('items'),collection_review.accepted,dispatch_manifest_payload.pop('status')
     constraints = {'eligible_count':len(visible),'rejected':collection_review.reasons,'binding':binding.describe()}
     readback = {'context_terms':list(dict.fromkeys([*collection_terms.terms,*collection_terms.context_terms])),
-                'referenced_receipt':collection.get('from_request') if collection_terms.continuation else None}
+                'referenced_receipt':collection.get('from_request') if collection_terms.continuation else None,
+                'excluded_terms':list(collection_terms.excluded),
+                'semantics':{
+                    'policy': collection_terms.semantic_policy,
+                    'lexicon_edition': collection_terms.edition,
+                    'shifts': list(collection_terms.semantic_shifts),
+                    'carried_excluded': list(collection_terms.carried_excluded),
+                }}
     outputs = {'haul_slots':dispatch_manifest_issued,'outcome':state,'details':dispatch_manifest_payload,'selection':lookup(dispatch_manifest_issued,collection,dispatch_manifest_payload)}
     return {**outputs,**constraints,**readback,
             'request_id':collection['request_id'],'subject':collection['subject'],'as_of':collection['at'],

@@ -45,3 +45,6 @@ class WasteIntakeInquiry:
     replacements: tuple[tuple[int, int, str], ...]
     edition: dict
     continuation: bool = False
+    carried_excluded: tuple[str, ...] = ()
+    semantic_shifts: tuple[dict, ...] = ()
+    semantic_policy: str = 'current'
